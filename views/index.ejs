@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Licitaciones IA Pro</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <style>
+    .container-fluid { height: 100vh; padding: 0; }
+    .chat, .preview { height: calc(100vh - 56px); overflow-y: auto; }
+    .chat { background: #f8f9fa; }
+    .preview { border-left: 1px solid #ddd; padding: 20px; }
+  </style>
+</head>
+<body>
+  <nav class="navbar navbar-dark bg-primary">
+    <div class="container-fluid">
+      <span class="navbar-brand">Licitaciones IA Pro</span>
+    </div>
+  </nav>
+
+  <div class="container-fluid">
+    <div classs="row h-100">
+      <!-- Chat con IA -->
+      <div class="col-md-4 chat p-3">
+        <h5>💬 Chat con IA</h5>
+        <div id="chatMessages" class="bg-white p-3 mb-2 rounded" style="min-height: 70vh;"></div>
+        <input id="preguntaInput" class="form-control" placeholder="Pregunta sobre la licitación..." />
+        <button onclick="enviarPregunta()" class="btn btn-primary mt-1">Enviar</button>
+      </div>
+
+      <!-- Vista de Mercado Público -->
+      <div class="col-md-8 preview">
+        <h5>📄 Licitación</h5>
+        <form method="POST" action="/scrape">
+          <input name="url" class="form-control mb-2" placeholder="URL de la licitación" required />
+          <button type="submit" class="btn btn-success">Cargar</button>
+        </form>
+        <div id="licitacionData"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let idLicitacion = null;
+
+    async function enviarPregunta() {
+      const input = document.getElementById('preguntaInput');
+      const pregunta = input.value;
+      if (!pregunta || !idLicitacion) return;
+
+      const chat = document.getElementById('chatMessages');
+      chat.innerHTML += `<p><strong>Tú:</strong> ${pregunta}</p>`;
+
+      const res = await fetch('/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ pregunta, id_licitacion: idLicitacion })
+      });
+      const data = await res.json();
+      chat.innerHTML += `<p><strong>IA:</strong> ${data.respuesta}</p>`;
+      chat.scrollTop = chat.scrollHeight;
+      input.value = '';
+    }
+
+    document.getElementById('preguntaInput').addEventListener('keypress', e => {
+      if (e.key === 'Enter') enviarPregunta();
+    });
+  </script>
+</body>
+</html>
